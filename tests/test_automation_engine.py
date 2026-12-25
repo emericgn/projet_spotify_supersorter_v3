@@ -40,6 +40,39 @@ class AutomationEngineTests(unittest.TestCase):
         rows = filter_tracks_for_automation(_sample_tracks(), ["hip hop", "rap"], "AND")
         self.assertEqual([row["track_id"] for row in rows], ["t1"])
 
+    def test_filter_tracks_handles_mixed_and_missing_added_at_timestamps(self) -> None:
+        tracks = [
+            {
+                "track_id": "t_none",
+                "track_name": "Missing Added At",
+                "added_at": None,
+                "genres": ["hip hop"],
+            },
+            {
+                "track_id": "t_aware",
+                "track_name": "UTC Aware",
+                "added_at": "2026-02-01T10:00:00Z",
+                "genres": ["hip hop"],
+            },
+            {
+                "track_id": "t_naive",
+                "track_name": "Naive Timestamp",
+                "added_at": "2026-03-01T10:00:00",
+                "genres": ["hip hop"],
+            },
+            {
+                "track_id": "t_invalid",
+                "track_name": "Invalid Timestamp",
+                "added_at": "not-a-timestamp",
+                "genres": ["hip hop"],
+            },
+        ]
+        rows = filter_tracks_for_automation(tracks, ["hip hop"], "OR")
+        self.assertEqual(
+            [row["track_id"] for row in rows],
+            ["t_naive", "t_aware", "t_none", "t_invalid"],
+        )
+
     def test_ordered_unique_track_ids_respects_order_and_dedupes(self) -> None:
         rows = [
             {"track_id": "a"},

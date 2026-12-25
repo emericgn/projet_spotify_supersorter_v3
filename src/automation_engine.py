@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import spotipy
@@ -22,16 +22,22 @@ from src.spotify_api import (
 LIKED_SONGS_SOURCE_ID = "__liked_songs__"
 LIKED_SONGS_SOURCE_LABEL = "Liked Songs"
 AUTOMATION_SOURCE_FIELDS = "items(added_at,track(id,name,is_local,artists(id,name))),next,total"
+_MIN_UTC_DATETIME = datetime.min.replace(tzinfo=timezone.utc)
 
 
 def _parse_added_at(value: Any) -> datetime:
     if not isinstance(value, str) or not value.strip():
-        return datetime.min
-    raw = value.strip().replace("Z", "+00:00")
+        return _MIN_UTC_DATETIME
+    raw = value.strip()
+    if raw.endswith(("Z", "z")):
+        raw = raw[:-1] + "+00:00"
     try:
-        return datetime.fromisoformat(raw)
+        parsed = datetime.fromisoformat(raw)
     except ValueError:
-        return datetime.min
+        return _MIN_UTC_DATETIME
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
 
 
 def _query_matches_genre(track_genre: str, selected_genre: str) -> bool:
