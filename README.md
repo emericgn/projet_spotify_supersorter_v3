@@ -110,3 +110,6 @@ Then re-login.
 - The app uses Spotify embed (`open.spotify.com/embed/track/...`).
 - Playback behavior depends on Spotify/browser session context and Spotify availability by region/account.
 - If a track cannot be embedded, use the Spotify link in the results table.
+
+## Dependencies
+- Python dependencies are listed in `requirements.txt` and monitored automatically via [Dependabot](.github/dependabot.yml) (weekly updates with grouped minor/patch PRs and security alerts enabled).
